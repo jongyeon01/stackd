@@ -51,17 +51,20 @@ export default async function CreatePage({ searchParams }: { searchParams: Promi
       {/* 수정 모드에서는 같은 카드의 초안일 때만 배너 (SCR-001 §11 #3) */}
       <DraftBanner editId={initial?.editId} />
       <section id="builder" className="scroll-mt-16 md:scroll-mt-18 py-12 sm:py-16">
+        {/* 제목·폼을 한 열(max-w-2xl)로 묶어 가운데 — 열 안은 좌측 축 유지 */}
         <div className="container-page">
-          {/* 수정 모드는 헤딩부터 바꾼다 (CPY-HOME-058) — 2.0부터 페이지 유일 h1 (EL-HOME-024) */}
-          <h1 className="text-2xl sm:text-3xl">{initial ? "워크플로우 수정하기" : "내 워크플로우 적기"}</h1>
-          <p className="mt-3 max-w-[62ch] text-muted-foreground">
-            카드 한 장까지 2분이면 충분해요. 저장할 때만 GitHub 로그인이 필요해요.
-          </p>
-          {forked && (
-            <p role="status" className="mt-6 max-w-[62ch] rounded-lg border border-border bg-card px-4 py-3 text-sm">
-              복제한 워크플로우예요 — 내 환경에 맞게 고친 뒤 저장하세요. 저장해도 공개는 직접 켜야 해요
+          <div className="mx-auto max-w-2xl">
+            {/* 수정 모드는 헤딩부터 바꾼다 (CPY-HOME-058) — 2.0부터 페이지 유일 h1 (EL-HOME-024) */}
+            <h1 className="text-2xl sm:text-3xl">{initial ? "워크플로우 수정하기" : "내 워크플로우 만들기"}</h1>
+            <p className="mt-3 max-w-[62ch] text-muted-foreground">
+              카드 한 장까지 2분이면 충분해요. 저장할 때만 GitHub 로그인이 필요해요.
             </p>
-          )}
+            {forked && (
+              <p role="status" className="mt-6 max-w-[62ch] rounded-lg border border-border bg-card px-4 py-3 text-sm">
+                복제한 워크플로우예요 — 내 환경에 맞게 고친 뒤 저장하세요. 저장해도 공개는 직접 켜야 해요
+              </p>
+            )}
+          </div>
         </div>
         <WorkflowBuilder initial={initial} />
       </section>
