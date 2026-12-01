@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import BackButton from "@/components/back-button";
 import CardActions from "@/components/card-actions";
 import FeedbackDialog from "@/components/feedback-dialog";
 import JsonLd from "@/components/json-ld";
@@ -175,6 +176,7 @@ export default async function CardDetailPage({ params }: Params) {
         />
         </>
       )}
+      <BackButton />
       {/* EL-WF-012 가시 breadcrumb — BreadcrumbList 스키마와 같은 경로 (CPY-WF-018) */}
       <Breadcrumb aria-label="현재 위치" className="mb-6">
         <BreadcrumbList>
@@ -187,16 +189,17 @@ export default async function CardDetailPage({ params }: Params) {
       </Breadcrumb>
       <div className="lg:grid lg:grid-cols-[560px_minmax(0,1fr)] lg:items-start lg:gap-10">
         {/* EL-WF-001 요약 카드 — 유도 문구는 미노출(이미 상세다) */}
-        <div className="[--s:0.58] sm:[--s:0.78] lg:[--s:1]">
+        <div>
           {/* 목록·미리보기에서 morph로 도착 (ANIMATION.md #3·#4) */}
+          {/* 화면용 — 모바일에서 축소(0.58 → 메모 7px) 대신 폭에 맞춰 재배치해 원래 글자 크기로 읽힌다 */}
           <CardTransition id={wf.id}>
-            {/* mx-auto — 없으면 남는 폭이 전부 오른쪽에 몰린다 (/workflows와 동일) */}
-            <div className="mx-auto h-[calc(700px*var(--s))] w-[calc(560px*var(--s))] overflow-hidden">
-              <div className="origin-top-left [transform:scale(var(--s))]">
-                <WorkflowCard id="wf-card" workflow={wf} handle={wf.author_handle} showDetailHint={false} titleAs="h1" toolLinks={links} />
-              </div>
-            </div>
+            <WorkflowCard fluid workflow={wf} handle={wf.author_handle} showDetailHint={false} titleAs="h1" toolLinks={links} />
           </CardTransition>
+          {/* PNG 캡처 전용 고정 판형(560×700) — 화면에선 0 높이로 숨기되 레이아웃은 살아 있어야 캡처된다(display:none 불가) */}
+          {/* 유도 문구 포함·도구 링크 없음 = PNG 규칙 그대로 (TC-CARD-001-03 · BR-027) */}
+          <div aria-hidden inert className="h-0 overflow-hidden">
+            <WorkflowCard id="wf-card" workflow={wf} handle={wf.author_handle} />
+          </div>
         </div>
 
         <div className="mt-8 lg:mt-0">
