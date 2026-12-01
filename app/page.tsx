@@ -35,13 +35,6 @@ const HOW = [
   { title: "공유하기", body: "나만의 작업 방식을 링크와 이미지 카드로 공유하세요." },
 ];
 
-// 마지막 CTA — 만들 때 실제로 적는 것과 받는 것 (값 출처: lib/limits.ts BR-011·BR-001, card-actions)
-const MAKE = [
-  { term: "상황", desc: "언제 쓰는 워크플로우인지 20자 이내 한 줄" },
-  { term: "단계", desc: "도구와 메모를 2~8단계 순서대로 — 도구는 검색해 고르거나 직접 입력" },
-  { term: "결과", desc: "공유 링크와 PNG 카드 이미지 — 저장할 때만 GitHub 로그인" },
-];
-
 // SCR-009 랜딩 — 탐색 중심 진입. 전부 서버 렌더, 클라이언트는 초안 배너뿐
 export default async function Home({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
   const { edit } = await searchParams;
@@ -237,24 +230,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
         </div>
       </section>
 
-      {/* EL-LAND-007 마지막 CTA — 무엇을 적고 무엇을 받는지 (좌측 축, DESIGN.md §정렬) */}
+      {/* EL-LAND-007 마지막 CTA — 가운데 정렬 단일 열 (2026-12-01 시안) */}
       <section aria-labelledby="cta-title" className="border-t border-border bg-card py-16 sm:py-20">
-        <div className="container-page grid gap-10 lg:grid-cols-2 lg:gap-16">
-          <div>
-            <h2 id="cta-title" className="text-2xl sm:text-3xl">쓰고 있는 도구를 순서대로 적으면 카드 한 장이 됩니다.</h2>
-            <p className="mt-3 text-muted-foreground">카드 한 장까지 2분이면 충분해요.</p>
-            <Link href="/create" className={buttonVariants({ size: "lg", className: "mt-8 h-12 px-6 text-base" })}>
-              내 워크플로우 만들기 <ArrowUpRight aria-hidden />
-            </Link>
-          </div>
-          <dl className="grid content-start gap-5">
-            {MAKE.map(({ term, desc }) => (
-              <div key={term} className="grid gap-1 border-t border-border pt-5 sm:grid-cols-[5rem_1fr] sm:gap-4">
-                <dt className="text-sm font-semibold">{term}</dt>
-                <dd className="text-sm leading-[1.75] text-muted-foreground">{desc}</dd>
-              </div>
-            ))}
-          </dl>
+        <div className="container-page grid justify-items-center text-center">
+          <h2 id="cta-title" className="text-2xl sm:text-3xl">나만의 작업 방식을 카드 한 장으로.</h2>
+          <p className="mt-3 text-muted-foreground">어떤 상황에서 어떤 도구를 어떤 순서로 사용하는지 정리해 보세요.</p>
+          <Link href="/create" className={buttonVariants({ size: "lg", className: "mt-8 h-12 px-6 text-base" })}>
+            내 워크플로우 만들기
+          </Link>
+          <p className="mt-4 text-sm text-muted-foreground">저장할 때만 GitHub 로그인이 필요해요.</p>
         </div>
       </section>
     </main>
