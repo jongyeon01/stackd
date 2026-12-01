@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { Eye } from "lucide-react";
 import ToolPicker from "@/components/tool-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import WorkflowCard from "@/components/workflow-card";
 import { DRAFT_EVENT } from "@/components/draft-banner";
 import { track } from "@/lib/analytics";
 import { isCatalogTool } from "@/lib/catalog";
@@ -27,6 +30,8 @@ const DETAIL_UI: { key: (typeof DETAIL_FIELDS)[number]; label: string; rows?: nu
 ];
 type Props = {
   initial?: Draft; // 수정 모드로 로드된 DB 값 (REQ-HOME-006) — 없으면 새로 쓰기
+  handle?: string; // 미리보기 작성자 표기 (BR-025) — 비로그인은 카드 기본값 @you
+  children?: ReactNode; // 페이지 제목 영역 — 폼과 같은 열에 둬야 lg+에서 좌측 축이 맞는다
 };
 
 // 글자 수 카운터 — 상한 도달·초과 시 붉게 (ERR-BLDR-005 "카운터 붉게")
@@ -39,7 +44,7 @@ function Counter({ n, max, over }: { n: number; max: number; over?: boolean }) {
 }
 
 // SCR-001 빌더 — 상태는 여기 한 곳, 변경마다 초안 저장 (BR-019). 서버 쓰기 없음
-export default function WorkflowBuilder({ initial }: Props) {
+export default function WorkflowBuilder({ initial, handle, children }: Props) {
   const [d, setD] = useState<Draft>(initial ?? { ...EMPTY_DRAFT });
   const [touched, setTouched] = useState<Set<string>>(new Set());
   const [over, setOver] = useState<string | null>(null); // 직전 입력이 상한에 막힌 필드
@@ -152,9 +157,15 @@ export default function WorkflowBuilder({ initial }: Props) {
 
   const stepIncomplete = (s: Step) => !s.note.trim() || !s.detail.trim();
 
+  // 미리보기 = 초안 d를 그대로 렌더 (REQ-HOME-012) — 빈 제목·상황은 자리표시로 카드 골격을 보인다 (CPY-HOME-076·077)
+  const shown = { ...d, title: d.title || "제목", situation_short: d.situation_short || "상황" };
+
   return (
-    <div className="container-page">
-      <form className="mx-auto mt-10 grid max-w-2xl gap-10" onSubmit={(e) => e.preventDefault()} noValidate>
+    // lg 미만 = 가운데 한 열 / lg+ = [제목+폼 | sticky 미리보기] 2열 (DESIGN.md §정렬 축)
+    <div className="container-page lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-10">
+      <div className="mx-auto max-w-2xl lg:mx-0 lg:max-w-none">
+      {children}
+      <form className="mt-10 grid gap-10" onSubmit={(e) => e.preventDefault()} noValidate>
         {/* 기본 정보 (EL-HOME-005~007) */}
         <fieldset className="grid gap-6">
           <legend className="sr-only">기본 정보</legend>
@@ -346,6 +357,23 @@ export default function WorkflowBuilder({ initial }: Props) {
         {/* CTA (EL-HOME-014) — 게이트 미충족이면 비활성 + 안내. 모바일 하단 sticky */}
         <div className="sticky bottom-0 -mx-4 border-t border-border bg-background/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 md:static md:m-0 md:border-0 md:bg-transparent md:p-0">
           <div className="flex flex-wrap items-center gap-4">
+            {/* EL-HOME-035 미리보기 시트 (lg 미만) — 축소하면 글자가 7px라 fluid 카드로 (REQ-HOME-012 AC-1b) */}
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button type="button" variant="outline" size="lg" className="h-11 px-5 lg:hidden">
+                  <Eye aria-hidden />
+                  미리보기
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="bottom" className="max-h-[90dvh] overflow-y-auto">
+                <SheetHeader>
+                  <SheetTitle>카드 미리보기</SheetTitle>
+                </SheetHeader>
+                <div className="px-4 pb-6">
+                  <WorkflowCard fluid workflow={shown} handle={handle} />
+                </div>
+              </SheetContent>
+            </Sheet>
             {gateOk ? (
               <Button asChild size="lg" className="h-11 px-6"><Link href="/card">{ctaLabel}</Link></Button>
             ) : (
@@ -357,6 +385,16 @@ export default function WorkflowBuilder({ initial }: Props) {
           </div>
         </div>
       </form>
+      </div>
+
+      {/* EL-HOME-034 실시간 미리보기 (lg+) — 폼 내용의 거울이라 보조기술에선 숨긴다. 축소 패턴은 /card와 동일 */}
+      <aside aria-hidden className="hidden lg:block">
+        <div className="sticky top-24 h-[calc(700px*var(--s))] w-[calc(560px*var(--s))] overflow-hidden [--s:0.75] xl:[--s:0.9]">
+          <div className="origin-top-left [transform:scale(var(--s))]">
+            <WorkflowCard workflow={shown} handle={handle} />
+          </div>
+        </div>
+      </aside>
     </div>
   );
 }
