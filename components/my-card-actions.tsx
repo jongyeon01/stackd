@@ -50,7 +50,7 @@ export default function MyCardActions({ id, isPublic, hidden, hiddenReason }: Pr
   }
 
   return (
-    <div className="mt-4 grid gap-3">
+    <div className="grid gap-3">
       {/* EL-ME-005 — hidden이 공개 여부보다 우선 (BR-018) */}
       {hidden ? (
         <p className="text-sm leading-[1.75] text-destructive">

@@ -8,7 +8,7 @@ export const LIMITS = {
   steps: { min: 2, max: 8 }, // BR-001
   tool_name: { min: 1, max: 40 }, // BR-002
   tool_url: { min: 0, max: 300 }, // BR-027
-  step_note: { min: 1, max: 60 }, // BR-013
+  step_note: { min: 1, max: 40 }, // BR-013 — 카드 한 줄(474px)에 들어가는 길이, 말줄임 없음
   step_detail: { min: 1, max: 500 }, // BR-014
   dev_stack: { min: 0, max: 4 }, // BR-015
   role: { min: 0, max: 20 }, // BR-008
