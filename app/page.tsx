@@ -29,17 +29,10 @@ const LIST_COLUMNS = "id, title, situation_short, steps, dev_stack, topic, autho
 
 // 사용 방법 4단계 (EL-LAND-006 · CPY-LAND-015~018) — 3번 "만들기"는 사용자 추가. 번호는 레일 노드가 갖는다
 const HOW = [
-  { title: "발견하기", body: "하고 싶은 작업을 주제로 찾고 다른 개발자들의 워크플로우를 살펴보세요." },
-  { title: "내 방식으로 복제하기", body: "도구와 단계를 복제한 뒤 자신의 프로젝트와 환경에 맞게 수정하세요." },
-  { title: "내 워크플로우 만들기", body: "직접 쓰는 도구 조합과 순서를 단계별로 정리하세요." },
-  { title: "공유하기", body: "정리한 워크플로우를 링크나 이미지 카드로 다른 개발자에게 공유하세요." },
-];
-
-// 마지막 CTA — 만들 때 실제로 적는 것과 받는 것 (값 출처: lib/limits.ts BR-011·BR-001, card-actions)
-const MAKE = [
-  { term: "상황", desc: "언제 쓰는 워크플로우인지 20자 이내 한 줄" },
-  { term: "단계", desc: "도구와 메모를 2~8단계 순서대로 — 도구는 검색해 고르거나 직접 입력" },
-  { term: "결과", desc: "공유 링크와 PNG 카드 이미지 — 저장할 때만 GitHub 로그인" },
+  { title: "발견하기", body: "다른 개발자의 워크플로우와 도구 조합을 살펴보세요." },
+  { title: "내 방식으로 복제하기", body: "마음에 드는 워크플로우를 내 프로젝트에 맞게 수정하세요." },
+  { title: "내 워크플로우 만들기", body: "평소 사용하는 도구와 작업 순서를 정리하세요." },
+  { title: "공유하기", body: "나만의 작업 방식을 링크와 이미지 카드로 공유하세요." },
 ];
 
 // SCR-009 랜딩 — 탐색 중심 진입. 전부 서버 렌더, 클라이언트는 초안 배너뿐
@@ -103,17 +96,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
             {/* 마스크 리빌(ANIMATION.md #7): 줄마다 overflow-hidden 창 안에서 아래→위 */}
             <h1 id="hero-title" className="text-[min(3.5rem,8.5vw)] leading-[1.2] tracking-[-0.02em]">
               <span className="block overflow-hidden">
-                <span className="mask-up block">AI 도구는 많은데,</span>
+                <span className="mask-up block">코딩 에이전트,</span>
               </span>
               <span className="block overflow-hidden">
                 <span className="mask-up block text-primary [--delay:100ms]">
-                  어떻게 조합하고 활용해야 할지 모르겠다면.
+                  어떻게 활용하고 있나요?
                 </span>
               </span>
             </h1>
-            <div className="mx-auto mt-6 max-w-[46ch] overflow-hidden">
+            {/* 문장마다 한 줄 — 첫 문장(실측 579px)이 들어가도록 2xl */}
+            <div className="mx-auto mt-6 max-w-2xl overflow-hidden">
               <p className="mask-up text-lg leading-[1.75] text-muted-foreground [--delay:250ms]">
-                다른 개발자들은 어떤 도구를, 어떤 순서로 사용할까요? 실제 AI 워크플로우를 발견하고 내 작업 방식으로 만들어 보세요.
+                <span className="block">다른 개발자들은 어떤 MCP, Skills, Plugins를 조합하고 어떤 순서로 작업할까요?</span>
+                <span className="block">다양한 워크플로우를 발견하고 내 작업 방식으로 만들어 보세요.</span>
               </p>
             </div>
             {/* CTA는 마스크 없이 fade-up — 버튼 테두리·포커스 링이 잘리지 않게 */}
@@ -186,7 +181,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
           <div className="container-page">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 id="latest-title" className="text-2xl sm:text-3xl">다른 개발자들은 이렇게 사용해요.</h2>
+                <h2 id="latest-title" className="text-2xl sm:text-3xl">다른 개발자들은 이렇게 활용해요.</h2>
                 <p className="mt-2 text-muted-foreground">실제 작업에 적용할 수 있는 도구 조합과 순서를 찾아보세요.</p>
               </div>
               <Link href="/workflows" className="inline-flex items-center gap-1 py-2 text-sm font-medium underline-offset-4 hover:underline">
@@ -235,24 +230,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
         </div>
       </section>
 
-      {/* EL-LAND-007 마지막 CTA — 무엇을 적고 무엇을 받는지 (좌측 축, DESIGN.md §정렬) */}
+      {/* EL-LAND-007 마지막 CTA — 가운데 정렬 단일 열 (2026-12-01 시안) */}
       <section aria-labelledby="cta-title" className="border-t border-border bg-card py-16 sm:py-20">
-        <div className="container-page grid gap-10 lg:grid-cols-2 lg:gap-16">
-          <div>
-            <h2 id="cta-title" className="text-2xl sm:text-3xl">쓰고 있는 도구를 순서대로 적으면 카드 한 장이 됩니다.</h2>
-            <p className="mt-3 text-muted-foreground">카드 한 장까지 2분이면 충분해요.</p>
-            <Link href="/create" className={buttonVariants({ size: "lg", className: "mt-8 h-12 px-6 text-base" })}>
-              내 워크플로우 만들기 <ArrowUpRight aria-hidden />
-            </Link>
-          </div>
-          <dl className="grid content-start gap-5">
-            {MAKE.map(({ term, desc }) => (
-              <div key={term} className="grid gap-1 border-t border-border pt-5 sm:grid-cols-[5rem_1fr] sm:gap-4">
-                <dt className="text-sm font-semibold">{term}</dt>
-                <dd className="text-sm leading-[1.75] text-muted-foreground">{desc}</dd>
-              </div>
-            ))}
-          </dl>
+        <div className="container-page grid justify-items-center text-center">
+          <h2 id="cta-title" className="text-2xl sm:text-3xl">나만의 작업 방식을 카드 한 장으로.</h2>
+          <p className="mt-3 text-muted-foreground">어떤 상황에서 어떤 도구를 어떤 순서로 사용하는지 정리해 보세요.</p>
+          <Link href="/create" className={buttonVariants({ size: "lg", className: "mt-8 h-12 px-6 text-base" })}>
+            내 워크플로우 만들기
+          </Link>
+          <p className="mt-4 text-sm text-muted-foreground">저장할 때만 GitHub 로그인이 필요해요.</p>
         </div>
       </section>
     </main>
