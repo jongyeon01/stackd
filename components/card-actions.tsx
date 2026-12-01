@@ -21,26 +21,16 @@ export default function CardActions({ id, isOwner, isPublic, hidden }: Props) {
   const [saving, setSaving] = useState(false);
   const [shown, setShown] = useState(isPublic); // 낙관적 값 — 실패하면 되돌린다 (REQ-WF-006)
 
-  // REQ-WF-002 PNG 저장 — 화면의 세로 카드(560×700) DOM을 그대로 이미지로.
-  // /api/og(가로 1200×630)는 용도가 달라 재사용하지 않는다 (OQ-008 해소)
+  // REQ-WF-002 PNG 저장 — 상세 페이지의 캡처 전용 고정 판형(560×700, #wf-card)을 그대로 이미지로.
+  // 유도 문구 포함·도구 링크 없음은 캡처본이 이미 갖고 있다. /api/og(가로 1200×630)는 용도가 달라 재사용하지 않는다 (OQ-008 해소)
   async function savePng() {
     const node = document.getElementById("wf-card");
     if (!node) return;
     setSaving(true);
-    // SCR-004는 유도 문구를 화면에서만 감춘다 — PNG엔 들어가야 한다 (EL-CARD-009 · TC-CARD-001-03)
-    const hint = node.querySelector<HTMLElement>("[data-detail-hint]");
-    const wasHidden = hint?.classList.contains("hidden") ?? false;
-    if (wasHidden) hint?.classList.remove("hidden");
     try {
       // 클릭 시점에만 로드 — 초기 번들에 넣지 않는다 (LCP 예산)
       const { toBlob } = await import("html-to-image");
-      // 부모의 scale은 클론에 안 따라오므로 항상 원본 560×700으로 그려진다
-      // data-png-hide = 화면 전용 표시(도구 링크 ↗) — 이미지엔 링크가 없으니 뺀다 (BR-027)
-      const blob = await toBlob(node, {
-        pixelRatio: 2,
-        backgroundColor: "#ffffff",
-        filter: (n) => !(n instanceof Element && n.hasAttribute("data-png-hide")),
-      });
+      const blob = await toBlob(node, { pixelRatio: 2, backgroundColor: "#ffffff" });
       if (!blob) throw new Error("blob 생성 실패");
 
       const url = URL.createObjectURL(blob);
@@ -54,7 +44,6 @@ export default function CardActions({ id, isOwner, isPublic, hidden }: Props) {
     } catch {
       toast.error("이미지 저장에 실패했어요 — 다시 시도해주세요"); // CPY-WF-005 · ERR-SHARE-002
     } finally {
-      if (wasHidden) hint?.classList.add("hidden");
       setSaving(false);
     }
   }
