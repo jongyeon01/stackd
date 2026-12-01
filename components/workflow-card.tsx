@@ -110,8 +110,9 @@ export default function WorkflowCard({ workflow, handle, className = "", showDet
                     </span>
                   )}
                 </div>
-                {/* 1줄 클램프 — 말줄임이 곧 "상세가 더 있다" 신호 (OQ-010 판정) */}
-                <p className="mt-1 line-clamp-1 text-xs leading-[1.6]" style={{ color: MUTED }}>
+                {/* 말줄임 없이 전문 — 상한 40자(BR-013)가 한 줄 폭에 맞춰져 있다 (DESIGN.md §카드 조판) */}
+                {/* ponytail: 이모지만 40개(480px) 같은 입력은 2줄로 넘친다 — 실사용에서 보이면 측정 기반 검증 추가 */}
+                <p className="mt-1 text-xs leading-[1.6]" style={{ color: MUTED }}>
                   {s.note}
                 </p>
               </div>
