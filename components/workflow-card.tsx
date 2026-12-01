@@ -26,6 +26,8 @@ type Props = {
   id?: string; // PNG 저장이 캡처할 DOM을 지목할 때만 (SCR-004 REQ-WF-002)
   // 도구명 링크 (BR-027) — 상세만 넘긴다. 목록은 카드 전체가 Link라 넘기면 링크 안 링크가 된다
   toolLinks?: ({ href: string; ugc: boolean } | null)[];
+  // 화면 전용 재배치 — lg 미만은 폭에 맞춰 흐르고 lg+는 고정 판형과 같다. PNG 캡처본에는 쓰지 않는다 (DESIGN.md §카드 조판)
+  fluid?: boolean;
 };
 
 // 카드 고정 조판 — SSOT는 DESIGN.md §카드 조판 (이 상수는 그 사본이다).
@@ -34,7 +36,7 @@ export const CARD_W = 560;
 export const CARD_H = 700;
 
 // 공용 워크플로우 카드 (EL-CARD-002~008) — SCR-003·004·006·007 공용
-export default function WorkflowCard({ workflow, handle, className = "", showDetailHint = true, titleAs: Title = "h2", id, toolLinks }: Props) {
+export default function WorkflowCard({ workflow, handle, className = "", showDetailHint = true, titleAs: Title = "h2", id, toolLinks, fluid = false }: Props) {
   const { title, situation_short, steps, dev_stack, role } = workflow;
   const accent = ACCENTS[workflow.accent] ?? INK;
 
@@ -42,7 +44,7 @@ export default function WorkflowCard({ workflow, handle, className = "", showDet
     <article
       id={id}
       aria-label={`${title} — 워크플로우 카드`}
-      className={`flex w-[560px] flex-col overflow-hidden rounded-xl p-6 aspect-[4/5] ${className}`}
+      className={`flex flex-col overflow-hidden rounded-xl p-6 ${fluid ? "mx-auto w-full max-w-[560px] lg:aspect-[4/5]" : "w-[560px] aspect-[4/5]"} ${className}`}
       style={{ background: SURFACE, color: INK, border: `1px solid ${HAIRLINE}` }}
     >
       {/* 상황 라벨 → 제목 → 작성자 (EL-CARD-003·004·005) */}
@@ -98,8 +100,8 @@ export default function WorkflowCard({ workflow, handle, className = "", showDet
                       s.tool.name
                     )}
                   </p>
-                  {/* 링크 표시 — 화면 전용, PNG 저장 시 제외 (card-actions filter) */}
-                  {toolLinks?.[i] && <ArrowUpRight data-png-hide aria-hidden className="size-3 shrink-0" style={{ color: MUTED }} />}
+                  {/* 링크 표시 — 화면 전용. PNG 캡처본은 toolLinks를 받지 않아 나오지 않는다 */}
+                  {toolLinks?.[i] && <ArrowUpRight aria-hidden className="size-3 shrink-0" style={{ color: MUTED }} />}
                   {/* 카탈로그에 없는 도구 — 남이 그대로 못 쓴다는 표시 (BR-026) */}
                   {s.tool.custom && (
                     <span
