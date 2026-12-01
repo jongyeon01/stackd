@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import BackButton from "@/components/back-button";
 import CardActions from "@/components/card-actions";
 import FeedbackDialog from "@/components/feedback-dialog";
 import JsonLd from "@/components/json-ld";
@@ -175,6 +176,7 @@ export default async function CardDetailPage({ params }: Params) {
         />
         </>
       )}
+      <BackButton />
       {/* EL-WF-012 가시 breadcrumb — BreadcrumbList 스키마와 같은 경로 (CPY-WF-018) */}
       <Breadcrumb aria-label="현재 위치" className="mb-6">
         <BreadcrumbList>
