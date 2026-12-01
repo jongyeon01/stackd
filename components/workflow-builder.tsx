@@ -154,7 +154,7 @@ export default function WorkflowBuilder({ initial }: Props) {
 
   return (
     <div className="container-page">
-      <form className="mt-10 grid max-w-2xl gap-10" onSubmit={(e) => e.preventDefault()} noValidate>
+      <form className="mx-auto mt-10 grid max-w-2xl gap-10" onSubmit={(e) => e.preventDefault()} noValidate>
         {/* 기본 정보 (EL-HOME-005~007) */}
         <fieldset className="grid gap-6">
           <legend className="sr-only">기본 정보</legend>
