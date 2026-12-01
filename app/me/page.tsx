@@ -5,9 +5,7 @@ import BookmarkRemove from "@/components/bookmark-remove";
 import MyCardActions from "@/components/my-card-actions";
 import WorkflowListCard, { type ListItem } from "@/components/workflow-list-card";
 import { buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import CardTransition from "@/components/card-transition";
-import WorkflowCard from "@/components/workflow-card";
 import { createClient } from "@/lib/supabase/server";
 
 // SCR-007 메타 — 개인 목록이라 색인 제외 (PRD-04)
@@ -18,7 +16,7 @@ export const metadata: Metadata = {
 
 // 카드에 실리는 필드 + 목록 액션에 필요한 상태만
 const LIST_COLUMNS =
-  "id, title, situation_short, steps, dev_stack, role, accent, is_public, hidden, hidden_reason, forked_from";
+  "id, title, situation_short, steps, dev_stack, topic, author_handle, is_public, hidden, hidden_reason, forked_from";
 
 // 저장 탭 — 대상은 RLS로 조인된다: 비공개·hidden이 된 타인 워크플로우는 null (BR-031)
 const SAVED_COLUMNS = "workflow_id, workflows(id, title, situation_short, steps, dev_stack, topic, author_handle, is_public, hidden)";
@@ -36,8 +34,6 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
   const userId = claims?.claims.sub;
   // 세션 확인 실패도 비인증으로 본다 — 재로그인이 복구 경로 (REQ-ME-001 AC-2·AC-3)
   if (!userId) redirect("/?auth=required");
-
-  const handle = claims?.claims.user_metadata?.user_name as string | undefined;
 
   // RLS "public read"는 타인의 공개 카드도 통과시키므로 user_id 필터가 "내 것만"의 근거다
   // ponytail: 페이지네이션 없음 — 13장째부터 SCR-006 REQ-LIB-002의 ?page= 규칙을 적용한다
@@ -69,35 +65,17 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           </Link>
         </div>
       ) : (
-        /* EL-ME-003·004 — 최신순. 카드는 소유자라 비공개·hidden도 열린다 (PRD-09) */
-        <ul className="mt-10 grid gap-8 md:grid-cols-2">
+        /* EL-ME-003·004 — 최신순. 목록 카드(저장 탭·/workflows 공용) — 축소 공유 카드는 모바일에서 7px라 교체 (2026-12-01) */
+        <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((w) => (
-            <li key={w.id}>
-              {/* hover 시 외곽선 강조 — 저장 탭 목록 카드(border-foreground/30)와 같은 농도. Card 외곽선은 ring이라 ring으로 */}
-              <Card className="gap-0 p-4 transition-shadow hover:ring-foreground/30 sm:p-5">
-                <Link href={`/card-detail/${w.id}`}>
-                  {/* 조판은 560×700 고정, 목록에서는 scale로만 축소 (DESIGN.md §카드 조판) */}
-                  {/* 상세로 morph (ANIMATION.md #3) */}
-                  <CardTransition id={w.id}>
-                    <div className="mx-auto h-[calc(700px*var(--s))] w-[calc(560px*var(--s))] overflow-hidden [--s:0.55] sm:[--s:0.62] md:[--s:0.6]">
-                      <div className="origin-top-left [transform:scale(var(--s))]">
-                        <WorkflowCard workflow={w} handle={handle} />
-                      </div>
-                    </div>
-                  </CardTransition>
-                </Link>
-                <h2 className="mt-4 text-lg font-semibold leading-[1.4]">
-                  {w.title}
-                  {/* EL-ME-014 복제본 배지 (CPY-ME-008) */}
-                  {w.forked_from && <span className="ml-2 rounded-sm bg-muted px-1.5 py-0.5 align-middle text-xs font-medium text-muted-foreground">복제</span>}
-                </h2>
-                <MyCardActions
-                  id={w.id}
-                  isPublic={w.is_public}
-                  hidden={w.hidden}
-                  hiddenReason={w.hidden_reason}
-                />
-              </Card>
+            <li key={w.id} className="grid content-start gap-3">
+              {/* 상세로 morph (ANIMATION.md #3) — 소유자라 비공개·hidden도 열린다 (PRD-09) */}
+              <CardTransition id={w.id}>
+                <WorkflowListCard w={w} />
+              </CardTransition>
+              {/* EL-ME-014 복제본 배지 (CPY-ME-008) */}
+              {w.forked_from && <span className="w-fit rounded-sm bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">복제</span>}
+              <MyCardActions id={w.id} isPublic={w.is_public} hidden={w.hidden} hiddenReason={w.hidden_reason} />
             </li>
           ))}
         </ul>
