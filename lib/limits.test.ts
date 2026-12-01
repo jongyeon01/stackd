@@ -54,10 +54,10 @@ test("도구 이름 41자 → ERR-BLDR-002, 카테고리 enum 밖 → ERR-CARD-0
   assert.deepEqual(validateWorkflow(w), { ok: false, code: "ERR-CARD-001", field: "steps.0.tool.category" });
 });
 
-test("단계 메모 빈 값·61자, 상세 빈 값·501자 → ERR-BLDR-005 (BR-013·014)", () => {
+test("단계 메모 빈 값·41자, 상세 빈 값·501자 → ERR-BLDR-005 (BR-013·014)", () => {
   const a = valid(); a.steps[0].note = "";
   assert.deepEqual(validateWorkflow(a), { ok: false, code: "ERR-BLDR-005", field: "steps.0.note" });
-  const b = valid(); b.steps[0].note = "n".repeat(61);
+  const b = valid(); b.steps[0].note = "n".repeat(41);
   assert.equal(validateWorkflow(b).ok, false);
   const c = valid(); c.steps[1].detail = " ";
   assert.deepEqual(validateWorkflow(c), { ok: false, code: "ERR-BLDR-005", field: "steps.1.detail" });
