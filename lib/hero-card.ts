@@ -64,5 +64,6 @@ export const HERO_CARD: WorkflowInput = {
   prerequisites: "",
   caveats: "",
   tested_env: "",
+  dropped_tools: "",
   prompt: "",
 };
