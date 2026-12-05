@@ -62,12 +62,14 @@ async function getEngageState(wf: Row, uid: string | undefined) {
   return { origin: origin?.data ?? null, bookmarked: Boolean(saved?.data) };
 }
 
-// 상세 템플릿 섹션 (EL-WF-013) — 순서·제목은 CPY-WF-019~022
+// 상세 템플릿 섹션 (EL-WF-013) — 순서·제목은 CPY-WF-019~022·036
 const DETAIL_SECTIONS = [
   { key: "expected_result", title: "예상 결과" },
   { key: "prerequisites", title: "준비물" },
 ] as const;
+// 뺀 도구는 단계별 설명 바로 다음 — 쓴 도구를 읽은 직후에 비교하게 (F-023)
 const DETAIL_SECTIONS_AFTER = [
+  { key: "dropped_tools", title: "써봤지만 뺀 도구" },
   { key: "caveats", title: "주의사항" },
   { key: "tested_env", title: "작성자가 확인한 환경", note: "작성자 자기 신고" },
 ] as const;

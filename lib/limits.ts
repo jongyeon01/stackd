@@ -18,6 +18,7 @@ export const LIMITS = {
   prerequisites: { min: 0, max: 500 }, // BR-028
   caveats: { min: 0, max: 500 }, // BR-028
   tested_env: { min: 0, max: 200 }, // BR-028 — 작성자 자기 신고
+  dropped_tools: { min: 0, max: 300 }, // BR-028 — 써봤지만 뺀 도구와 이유 (F-023)
   prompt: { min: 0, max: 2000 }, // BR-028 — 워크플로우당 추천 프롬프트 1개 (2026-11-24)
   search_q: { max: 50 }, // BR-033
 } as const;
@@ -31,7 +32,7 @@ export const TOPIC_LABELS: Record<Topic, string> = {
 };
 
 // 상세 템플릿 선택 필드 (BR-028) — 검증·초안·복제가 같은 목록을 돈다
-export const DETAIL_FIELDS = ["expected_result", "prerequisites", "caveats", "tested_env"] as const;
+export const DETAIL_FIELDS = ["expected_result", "prerequisites", "caveats", "tested_env", "dropped_tools"] as const;
 
 // 카테고리 enum 7종 (BR-004) — dev_stack은 앞 3종만
 export const CATEGORIES = ["language", "framework", "tool", "skill", "plugin", "mcp", "agent"] as const;
@@ -56,6 +57,7 @@ export type WorkflowInput = {
   prerequisites: string;
   caveats: string;
   tested_env: string;
+  dropped_tools: string;
   prompt: string;
 };
 

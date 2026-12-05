@@ -220,7 +220,7 @@ test("주제 없거나 enum 밖 → ERR-BLDR-011, 6종은 통과 (BR-029)", () =
 });
 
 test("상세 템플릿 필드 상한 초과 → ERR-BLDR-010, 비면 빈 문자열 (BR-028)", () => {
-  const over = { expected_result: 301, prerequisites: 501, caveats: 501, tested_env: 201 } as const;
+  const over = { expected_result: 301, prerequisites: 501, caveats: 501, tested_env: 201, dropped_tools: 301 } as const;
   for (const [k, n] of Object.entries(over)) {
     assert.deepEqual(validateWorkflow({ ...v2(), [k]: "a".repeat(n) }), { ok: false, code: "ERR-BLDR-010", field: k });
     assert.equal(validateWorkflow({ ...v2(), [k]: "a".repeat(n - 1) }).ok, true);
@@ -229,6 +229,15 @@ test("상세 템플릿 필드 상한 초과 → ERR-BLDR-010, 비면 빈 문자�
   assert.ok(r.ok);
   assert.equal(r.value.expected_result, "");
   assert.equal(r.value.topic, "review");
+});
+
+// TC-HOME-010-03: 뺀 도구 (F-023) — 300자·내부 줄바꿈 허용
+test("뺀 도구 300자 + 줄바꿈은 통과하고 줄바꿈을 유지한다 (BR-028, F-023)", () => {
+  const text = "Cursor — 맥락이 끊김\nCopilot — 리뷰 범위가 좁음";
+  const r = validateWorkflow({ ...v2(), dropped_tools: text });
+  assert.ok(r.ok);
+  assert.equal(r.value.dropped_tools, text);
+  assert.equal(validateWorkflow({ ...v2(), dropped_tools: "가".repeat(300) }).ok, true);
 });
 
 test("추천 프롬프트는 워크플로우당 1개, 2001자 → ERR-BLDR-010, 원문 줄바꿈 유지 (BR-028)", () => {

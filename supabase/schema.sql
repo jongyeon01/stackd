@@ -92,6 +92,7 @@ alter table public.workflows add column if not exists prerequisites   text;  -- 
 alter table public.workflows add column if not exists caveats         text;  -- 0~500
 alter table public.workflows add column if not exists tested_env      text;  -- 0~200, 작성자 자기 신고
 alter table public.workflows add column if not exists prompt          text;  -- 0~2000, 워크플로우당 추천 프롬프트 1개 (2026-11-24)
+alter table public.workflows add column if not exists dropped_tools   text;  -- 0~300, 써봤지만 뺀 도구와 이유 (F-023, 2026-12-02) — search_text에 넣지 않는다
 alter table public.workflows add column if not exists forked_from     text
   references public.workflows(id) on delete set null;                    -- 2.0 판정 측정 대상
 

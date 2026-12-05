@@ -21,10 +21,11 @@ import { CATEGORIES, CUSTOMIZABLE_CATEGORIES, DETAIL_FIELDS, DEV_STACK_CATEGORIE
 
 type Step = Draft["steps"][number];
 
-// 상세 템플릿 입력 라벨 (CPY-HOME-066~069) — rows 없으면 한 줄 입력
+// 상세 템플릿 입력 라벨 (CPY-HOME-066~069·078) — rows 없으면 한 줄 입력. 순서 = 화면 순서
 const DETAIL_UI: { key: (typeof DETAIL_FIELDS)[number]; label: string; rows?: number }[] = [
   { key: "expected_result", label: "예상 결과 — 이 워크플로우를 적용하면 무엇을 얻나요?", rows: 2 },
   { key: "prerequisites", label: "준비물 — 필요한 계정·도구·프로젝트 환경", rows: 3 },
+  { key: "dropped_tools", label: "써봤지만 뺀 도구 — 예: Cursor는 긴 리팩터링에서 맥락이 자주 끊겨 Claude Code로 바꿨어요", rows: 2 },
   { key: "caveats", label: "주의사항 — 보안·호환성·API 비용·라이선스 등", rows: 3 },
   { key: "tested_env", label: "직접 확인한 환경 — 예: macOS · Next.js 16 · Claude Code 2.x (상세에 '작성자 자기 신고'로 표시)" },
 ];
@@ -212,9 +213,9 @@ export default function WorkflowBuilder({ initial, handle, children }: Props) {
               placeholder="어떤 상황에서 쓰는 워크플로우인가요? 자세히 적어주면 상세 페이지에 실려요 (선택)" />
           </div>
 
-          {/* 상세 템플릿 (EL-HOME-028~031, BR-028) — 선택이라 접어 둔다. 값이 있으면 펼친 채로 */}
+          {/* 상세 템플릿 (EL-HOME-028~031·036, BR-028) — 선택이라 접어 둔다. 값이 있으면 펼친 채로 */}
           <details className="group rounded-lg border border-border px-4 py-3" open={DETAIL_FIELDS.some((k) => d[k]) || undefined}>
-            <summary className="cursor-pointer text-sm font-medium underline-offset-4 hover:underline">자세히 적기 (선택) — 예상 결과·준비물·주의사항·확인 환경</summary>
+            <summary className="cursor-pointer text-sm font-medium underline-offset-4 hover:underline">자세히 적기 (선택) — 예상 결과·준비물·뺀 도구·주의사항·확인 환경</summary>
             <div className="mt-4 grid gap-5">
               {DETAIL_UI.map(({ key, label, rows }) => (
                 <div key={key} className="grid gap-2">
