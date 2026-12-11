@@ -16,8 +16,14 @@ import WorkflowCard from "@/components/workflow-card";
 import { track } from "@/lib/analytics";
 import { clearDraft, loadDraft, markResume, saveDraft, type Draft } from "@/lib/draft";
 import { LIMITS, validateWorkflow } from "@/lib/limits";
+import { cn } from "@/lib/utils";
 
 type Props = { handle?: string; loggedIn: boolean };
+
+// 카드 자리 배율·크기 — 로딩 골격과 실제 렌더가 같은 상수를 써야 로드 순간 레이아웃이 밀리지 않는다
+const SCALE = "[--s:0.58] sm:[--s:0.78] lg:[--s:1]";
+const FRAME = "mx-auto h-[calc(700px*var(--s))] w-[calc(560px*var(--s))]";
+const PUBLIC_LABEL = "라이브러리에 공개 — 검색 엔진에도 노출돼요";
 
 // 실패 코드 → 토스트 문구 (PRD-10 · CPY-CARD)
 const ERROR_COPY: Record<string, string> = {
@@ -136,9 +142,23 @@ export default function CardPreview({ handle, loggedIn }: Props) {
     saveDraft(merged);
   };
 
-  // Loading — 초안을 읽기 전 1프레임
+  // Loading — 초안을 읽기 전 1프레임. 서버 HTML이 이 골격이라 로드 후 화면과 같은 박스를 차지해야 한다 (SCR-003 §4)
   if (!draft) {
-    return <Skeleton className="mt-8 h-[406px] w-[325px] rounded-xl" aria-hidden />;
+    return (
+      <div aria-busy="true" className="mt-8 lg:grid lg:grid-cols-[560px_minmax(0,1fr)] lg:items-start lg:gap-10">
+        <div className={SCALE}>
+          <Skeleton className={cn(FRAME, "rounded-xl")} aria-hidden />
+        </div>
+        <div className="mt-8 lg:mt-0">
+          <p className="flex items-center gap-3 text-sm">
+            <Skeleton className="h-[18.4px] w-8 rounded-full" aria-hidden />
+            <span>{PUBLIC_LABEL}</span>
+          </p>
+          <Skeleton className="mt-4 h-11 w-full rounded-md sm:w-36" aria-hidden />
+          <Skeleton className="mt-3 h-5 w-28" aria-hidden />
+        </div>
+      </div>
+    );
   }
 
   const gate = validateWorkflow(draft).ok;
@@ -146,11 +166,11 @@ export default function CardPreview({ handle, loggedIn }: Props) {
   return (
     <div className="mt-8 lg:grid lg:grid-cols-[560px_minmax(0,1fr)] lg:items-start lg:gap-10">
       {/* EL-CARD-002 미리보기 — 조판은 560×700 고정, 좁은 화면은 scale로만 축소 */}
-      <div className="[--s:0.58] sm:[--s:0.78] lg:[--s:1]">
+      <div className={SCALE}>
         {/* 수정=editId, 신규=저장 직후 id로 상세와 morph 페어링 (ANIMATION.md #4) */}
         <CardTransition id={draft.editId ?? savedId ?? "preview"}>
           {/* mx-auto — 없으면 남는 폭이 전부 오른쪽에 몰린다 (/workflows와 동일) */}
-          <div ref={cardRef} className="mx-auto h-[calc(700px*var(--s))] w-[calc(560px*var(--s))] overflow-hidden">
+          <div ref={cardRef} className={cn(FRAME, "overflow-hidden")}>
             <div className="origin-top-left [transform:scale(var(--s))]">
               <WorkflowCard workflow={draft} handle={handle} />
             </div>
@@ -167,7 +187,7 @@ export default function CardPreview({ handle, loggedIn }: Props) {
               onCheckedChange={(v) => patch({ is_public: v })}
               aria-label="라이브러리에 공개"
             />
-            <span>라이브러리에 공개 — 검색 엔진에도 노출돼요</span>
+            <span>{PUBLIC_LABEL}</span>
           </Label>
           {!draft.is_public && (
             <p className="mt-2 text-sm leading-[1.75] text-muted-foreground">
