@@ -156,7 +156,10 @@ export default function CardPreview({ handle, loggedIn }: Props) {
             <span>{PUBLIC_LABEL}</span>
           </div>
           <Skeleton className="mt-4 h-11 w-full rounded-md sm:w-36" aria-hidden />
-          <Skeleton className="mt-3 h-5 w-28" aria-hidden />
+          {/* 복귀 링크와 같은 박스 — mt-1 + py-2.5 + text-sm 행간 1.75(24.5px) = 48.5px */}
+          <div className="mt-1 py-2.5">
+            <Skeleton className="h-[24.5px] w-28" aria-hidden />
+          </div>
         </div>
       </div>
     );
