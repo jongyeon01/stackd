@@ -145,7 +145,9 @@ export default function CardPreview({ handle, loggedIn }: Props) {
   // Loading — 초안을 읽기 전 1프레임. 서버 HTML이 이 골격이라 로드 후 화면과 같은 박스를 차지해야 한다 (SCR-003 §4)
   if (!draft) {
     return (
-      <div aria-busy="true" className="mt-8 lg:grid lg:grid-cols-[560px_minmax(0,1fr)] lg:items-start lg:gap-10">
+      // key — 실제 화면과 같은 div 트리라 React가 노드를 재사용하면 골격의 링크 자리 노드가 버튼 줄로 바뀌며
+      // "이동"으로 집계된다(390px CLS 0.0055 실측). 키가 다르면 새로 마운트돼 이동이 아니다
+      <div key="skeleton" aria-busy="true" className="mt-8 lg:grid lg:grid-cols-[560px_minmax(0,1fr)] lg:items-start lg:gap-10">
         <div className={SCALE}>
           <Skeleton className={cn(FRAME, "rounded-xl")} aria-hidden />
         </div>
