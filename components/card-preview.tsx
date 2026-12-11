@@ -150,10 +150,11 @@ export default function CardPreview({ handle, loggedIn }: Props) {
           <Skeleton className={cn(FRAME, "rounded-xl")} aria-hidden />
         </div>
         <div className="mt-8 lg:mt-0">
-          <p className="flex items-center gap-3 text-sm">
+          {/* div — Skeleton이 div라 p 안에 두면 브라우저가 p를 끊어 hydration 불일치(#418)가 난다 */}
+          <div className="flex items-center gap-3 text-sm">
             <Skeleton className="h-[18.4px] w-8 rounded-full" aria-hidden />
             <span>{PUBLIC_LABEL}</span>
-          </p>
+          </div>
           <Skeleton className="mt-4 h-11 w-full rounded-md sm:w-36" aria-hidden />
           <Skeleton className="mt-3 h-5 w-28" aria-hidden />
         </div>
