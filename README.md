@@ -1,38 +1,185 @@
 > ⚠️ **저작권 고지**: 이 저장소는 오픈소스가 아닙니다. All Rights Reserved — 사전 서면 허가 없는 복제·수정·배포·상업적 이용을 금지합니다. 자세한 내용은 [LICENSE](./LICENSE) 참조.
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+<img src="app/mark-header.png" alt="stackd" width="180" />
 
-First, run the development server:
+### 코딩 에이전트, 어떻게 활용하고 있나요?
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+개발자들이 실제로 쓰는 **AI 워크플로우**를 카드 한 장으로 공유하는 서비스
+
+**[stackd.kr](https://stackd.kr)**
+
+<img src=".github/assets/readme/home.png" alt="Stackd 홈 화면 — 워크플로우 카드 캐러셀" width="860" />
+
+</div>
+
+<br />
+
+## 목차
+
+1. [왜 만들었나](#왜-만들었나)
+2. [무엇을 할 수 있나](#무엇을-할-수-있나)
+3. [화면 구성](#화면-구성)
+4. [기술 스택](#기술-스택)
+5. [아키텍처](#아키텍처)
+6. [기술적 판단과 트러블슈팅](#기술적-판단과-트러블슈팅)
+7. [품질](#품질)
+8. [개발 방식](#개발-방식)
+9. [문서 · 라이선스](#문서--라이선스)
+
+## 왜 만들었나
+
+> **"도구는 아는데, 어떻게 쓰는지 모르겠다."**
+
+Claude Code 같은 AI 코딩 도구는 *"이 skill · MCP · plugin이 좋다"* 는 정보는 넘쳐납니다. 그런데 실제 개발자가 **어떤 상황에서, 어떤 순서로** 붙여 쓰는지는 잘 보이지 않습니다. 설정 파일을 공개해도 맥락이 빠져 있어서 따라 하기 어렵습니다.
+
+Stackd는 워크플로우를 **상황 + 순서 있는 단계 + 도구**라는 하나의 형식으로 정리합니다. 같은 형식으로 모여 있으니 *"비슷한 상황이면 이렇게 써 보세요"* 를 바로 비교하고 가져다 쓸 수 있습니다.
+
+## 무엇을 할 수 있나
+
+| | 단계 | 내용 |
+|:---:|---|---|
+| 🔍 | **발견하기** | 다른 개발자의 워크플로우와 도구 조합을 라이브러리에서 살펴보기 |
+| 🔁 | **복제하기** | 마음에 드는 워크플로우를 내 프로젝트에 맞게 가져와 수정하기 |
+| ✍️ | **만들기** | 평소 쓰는 도구와 작업 순서를 빌더로 정리하기 |
+| 🔗 | **공유하기** | 링크 또는 PNG 이미지 카드로 공유하기 |
+
+### 핵심 기능
+
+- **워크플로우 빌더** — 상황 · 주제 · 단계(2~8개)를 입력하면 오른쪽 카드가 실시간으로 바뀝니다. 작성 중인 내용은 브라우저에 자동 보관됩니다.
+- **도구 카탈로그 268종** — skills · plugins · MCP · agents를 검색해서 고르거나 직접 입력할 수 있습니다.
+- **상세 페이지** — 예상 결과 · 준비물 · 주의사항 · 확인 환경 · 추천 프롬프트 · *써봤지만 뺀 도구*까지 담습니다.
+- **라이브러리** — 키워드 검색과 주제 필터(웹 개발 · 코드 리뷰 · 테스트 · 디버깅 · 배포 · 업무 자동화)를 제공합니다.
+- **로그인 없이 시작** — 만들기와 둘러보기는 바로 할 수 있고, 저장할 때만 GitHub로 로그인합니다.
+
+## 화면 구성
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src=".github/assets/readme/builder.png" alt="워크플로우 빌더 화면" />
+      <p align="center"><b>워크플로우 빌더</b><br /><sub>입력하는 대로 카드가 실시간으로 바뀝니다</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src=".github/assets/readme/detail.png" alt="워크플로우 상세 화면" />
+      <p align="center"><b>카드 상세</b><br /><sub>저장 · 복제 · 링크 복사 · PNG 저장</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <img src=".github/assets/readme/library.png" alt="라이브러리 화면" />
+      <p align="center"><b>라이브러리</b><br /><sub>검색과 주제 필터로 다른 개발자의 워크플로우 탐색</sub></p>
+    </td>
+  </tr>
+</table>
+
+## 기술 스택
+
+| 영역 | 기술 |
+|---|---|
+| **Frontend** | Next.js 16 (App Router) · React 19 · TypeScript |
+| **Styling** | Tailwind CSS v4 · shadcn/ui · GSAP · View Transitions |
+| **Backend** | Supabase — Auth(GitHub OAuth) · Postgres · Row Level Security |
+| **Infra** | Vercel (서울 리전 함수) |
+| **Observability** | Sentry · GA4 · Microsoft Clarity |
+| **Testing** | Node.js test runner · Playwright |
+
+## 아키텍처
+
+별도 API 서버 없이 **Next.js 서버 컴포넌트와 서버 액션이 Supabase에 직접 접근**하는 구조입니다.
+
+```
+읽기   요청 → proxy.ts(세션 갱신) → 서버 컴포넌트 → Postgres [RLS] → HTML
+쓰기   클라이언트 → 서버 액션 → 입력 검증 → Postgres [RLS] → revalidatePath
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| 원칙 | 내용 |
+|---|---|
+| **서버 컴포넌트 우선** | 모든 콘텐츠를 서버에서 렌더링합니다. JS가 없어도 카드 텍스트가 보이고, `"use client"`는 모션 · 입력 · 인터랙션 래퍼에만 씁니다. |
+| **쓰기는 한 통로** | 데이터 변경은 `app/actions/`의 서버 액션으로만 합니다. 입력은 항상 서버에서 다시 검증합니다. |
+| **권한 3중 방어** | DB의 RLS, 쿼리의 명시적 필터, 라우트 게이트를 겹쳐 둡니다. 하나가 뚫려도 나머지가 막습니다. |
+| **전역 상태 없음** | 서버 데이터는 요청마다 조회하고, 세션은 쿠키, 작성 중 초안은 `localStorage`에 둡니다. 상태 라이브러리를 쓰지 않습니다. |
+| **카드 컴포넌트 하나** | `WorkflowCard`(560×700 고정)를 미리보기 · 상세 · 라이브러리 · 보관함 네 화면과 PNG · OG 이미지가 함께 씁니다. |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+자세한 구조는 [ARCHITECTURE.md](./ARCHITECTURE.md)에 있습니다.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 기술적 판단과 트러블슈팅
 
-## Learn More
+### 1. 카드 전환이 1초 넘게 걸린 원인은 코드가 아니라 함수 리전이었다
 
-To learn more about Next.js, take a look at the following resources:
+- **현상**: 카드를 클릭하면 상세 화면으로 넘어가기까지 1초 안팎이 걸렸습니다.
+- **원인**: 클라이언트에는 long task가 없었습니다. 응답 헤더 `x-vercel-id: icn1::iad1`을 보니 엣지는 인천인데 **함수는 미국 버지니아(Vercel 기본값)** 에서 돌고 있었습니다. 한국 DB와 미국 함수 사이를 매 요청 왕복하고 있었습니다.
+- **해결**: 함수 리전을 서울(`icn1`)로 바꾸고 재배포했습니다. 프리뷰 TTFB가 **574~1,402ms → 133~138ms**로 줄었습니다.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 2. 하위 페이지가 `openGraph`를 선언하면 상위 메타가 통째로 사라진다
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **현상**: 일부 페이지의 공유 미리보기에서 `og:site_name` · `og:locale` · 기본 이미지가 빠졌습니다.
+- **원인**: Next.js 메타데이터의 `openGraph`는 하위 라우트가 선언하면 상위 값과 **병합되지 않고 교체됩니다**.
+- **해결**: 공통 값을 `BASE_OG`([`lib/site.ts`](./lib/site.ts))로 모으고, 선언하는 페이지는 이 객체를 스프레드한 뒤 `url` · `images`만 덮어쓰게 했습니다.
 
-## Deploy on Vercel
+### 3. `transform: scale()`은 레이아웃 박스를 줄이지 않는다
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **현상**: 모바일(390px)에서 카드가 컨테이너 밖으로 504px까지 튀어나왔습니다.
+- **원인**: 560×700 고정 카드를 `scale()`로 줄였는데, 화면에 보이는 크기만 줄 뿐 **레이아웃이 차지하는 크기는 그대로**였습니다.
+- **해결**: 배율을 CSS 변수(`--s`)로 두고, 바깥 프레임 크기를 `calc(560px * var(--s))`로 직접 지정한 뒤 `overflow-hidden`을 걸었습니다. 카드는 PNG · OG에 그대로 쓰이므로 원본 크기를 유지해야 했습니다.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 4. 로딩 스켈레톤의 레이아웃 이동(CLS)을 0으로
+
+- **현상**: `/card` 로딩 스켈레톤이 실제 카드보다 작아서, 로드되는 순간 푸터가 밀렸습니다.
+- **해결 과정**:
+  - 배율 · 크기 클래스를 상수로 뽑아 스켈레톤과 실제 렌더가 같이 쓰게 했습니다.
+  - `<p>` 안에 `div` 스켈레톤이 들어가면서 생긴 hydration 불일치(React #418)를 잡았습니다.
+  - 스켈레톤과 실제 화면의 DOM 트리가 같아서 React가 노드를 재사용했고, 그게 "이동"으로 집계되고 있었습니다. 스켈레톤 루트에 `key`를 달아 끊었습니다.
+- **결과**: 390 · 640 · 1024 · 1440px 네 폭 모두 CLS **0**.
+
+### 5. OAuth 복귀 경로의 오픈 리다이렉트 차단
+
+로그인 후 돌아갈 경로(`next`)는 `/`로 시작하고 `//`로 시작하지 않을 때만 허용합니다([`app/auth/callback/route.ts`](./app/auth/callback/route.ts)). 외부 도메인으로 튕겨 나가는 피싱 경로를 막기 위해서입니다.
+
+## 품질
+
+| 항목 | 결과 | 기준 · 시점 |
+|---|---|---|
+| LCP (프로덕션) | **824ms** | 예산 2.5초 · 2026-09 실측 |
+| Lighthouse | 접근성 · SEO · 권장사항 **100** | 홈 · 상세 · 라이브러리 · 2026-09 실측 |
+| CLS (`/card`) | **0** | 390 ~ 1440px · 2026-12 실측 |
+| 단위 테스트 | **57개** | 도메인 로직(입력 제한 · 페이지네이션 · 권한 게이트 · 초안 · 카탈로그) |
+| E2E | 핵심 플로우 1개 | 빌더 입력 → 카드 미리보기 (Playwright) |
+
+## 개발 방식
+
+1인 개발로 **3주 만에 출시**했습니다. 2026-08-11에 착수해 2026-09-10에 런칭했습니다.
+
+- **문서 주도 개발** — 기획(PLAN) → 요구사항(PRD) 순서로 화면 · 규칙 · 이벤트에 ID(SCR · BR · EVT…)를 붙였습니다. 구현 중 스코프가 조용히 흔들리지 않게 하기 위해서입니다. 범위를 넘는 아이디어는 전부 백로그로 보냈습니다.
+- **브랜치 → 프리뷰 → 프로덕션** — 모든 변경은 작업 브랜치에서 Vercel 프리뷰로 확인한 뒤 `main`에 머지합니다.
+- **이중 시각 확인** — 구현 후 모바일 · 데스크톱 스크린샷과 직접 눈으로 보는 확인을 둘 다 통과해야 완료로 봅니다.
+- **AI 페어 프로그래밍** — Claude Code를 주 개발 도구로 썼습니다. 이 서비스의 0번 카드가 바로 그 워크플로우입니다 → [카드 보기](https://stackd.kr/card-detail/934c9228)
+
+<details>
+<summary><b>로컬에서 실행하기</b></summary>
+
+<br />
+
+Node.js 20.9 이상, Supabase 프로젝트 1개가 필요합니다.
+
+```bash
+npm install
+cp .env.example .env.local   # Supabase URL · 키 입력
+npm run dev
+```
+
+- DB 스키마와 RLS 정책: [`supabase/schema.sql`](./supabase/schema.sql)
+- 테스트: `npm test` (단위) · `npm run e2e` (E2E)
+
+</details>
+
+## 문서 · 라이선스
+
+| 문서 | 내용 |
+|---|---|
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | 폴더 구조, 컴포넌트 계층, 데이터 흐름, 권한 |
+| [DESIGN.md](./DESIGN.md) | 디자인 토큰, 타이포그래피, 한글 조판 규칙 |
+| [ANIMATION.md](./ANIMATION.md) | 모션 원칙과 사용처 |
+
+Copyright (c) 2026. **All Rights Reserved.** 열람만 가능하며 사용 권한은 주어지지 않습니다 — [LICENSE](./LICENSE)
