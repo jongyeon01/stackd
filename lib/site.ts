@@ -18,7 +18,7 @@ export const SITE_NAME = "Stackd";
 
 // OG 그림(lib/og.tsx)을 바꾸면 올린다. 카드 OG는 immutable 캐시이고 KakaoTalk·Threads도
 // URL 단위로 미리보기를 캐시하므로, 그림만 바뀌고 URL이 같으면 옛 이미지가 계속 나간다
-export const OG_DESIGN = 2;
+export const OG_DESIGN = 3;
 
 export const cardOgPath = (id: string, updatedAt: string) =>
   `/api/og?id=${id}&v=${Math.floor(new Date(updatedAt).getTime() / 1000)}&d=${OG_DESIGN}`;
