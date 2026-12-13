@@ -1,22 +1,14 @@
 import { ImageResponse } from "next/og";
-import { DEFAULT_OG_FONTS, DefaultOg, INK, MUTED, OG_SIZE, SURFACE } from "@/lib/og";
+import { CardOg, type CardOgData, DEFAULT_OG_FONTS, DefaultOg, OG_SIZE } from "@/lib/og";
 import { createClient } from "@/lib/supabase/server";
 
-// GET /api/og?id={id}&v={updated_at epoch} — 공개 카드의 동적 OG (PRD-06 · REQ-WF-007)
-// v는 캐시 버스팅 전용이라 읽지 않는다. 실패·미존재·비공개·hidden은 전부 기본 이미지 200 (ERR-OG-001)
+// GET /api/og?id={id}&v={updated_at epoch}&d={OG_DESIGN} — 공개 카드의 동적 OG (PRD-06 · REQ-WF-007)
+// v·d는 캐시 버스팅 전용이라 읽지 않는다 (URL 생성은 lib/site.ts cardOgPath). 실패·미존재·비공개·hidden은 전부 기본 이미지 200 (ERR-OG-001)
 
-type Step = { tool: { name: string; custom?: boolean }; note: string };
-type Row = {
-  title: string;
-  situation_short: string;
-  steps: Step[];
-  dev_stack: { name: string }[];
-  author_handle: string;
-  role: string | null;
-};
+type Row = { title: string; situation_short: string };
 
-type Font = { name: string; data: ArrayBuffer; weight: 400 | 600; style: "normal" };
-type Payload = { wf: Row; shown: Step[]; rest: number; stack: string; meta: string; fonts: Font[] };
+type Font = { name: string; data: ArrayBuffer; weight: 700; style: "normal" };
+type Payload = { d: CardOgData; fonts: Font[] };
 
 // 구형 UA로 요청해야 Google이 woff2가 아닌 포맷을 준다 — Satori는 ttf·otf·woff만 읽는다
 const LEGACY_UA = "Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 Chrome/40.0 Safari/537.36";
@@ -37,7 +29,7 @@ async function load(id: string): Promise<Payload | null> {
     const supabase = await createClient();
     const { data } = await supabase
       .from("workflows")
-      .select("title, situation_short, steps, dev_stack, author_handle, role")
+      .select("title, situation_short")
       .eq("id", id)
       .eq("is_public", true)
       .eq("hidden", false)
@@ -45,33 +37,12 @@ async function load(id: string): Promise<Payload | null> {
     if (!data) return null;
 
     const wf = data as Row;
-    const shown = wf.steps.slice(0, 3); // 도구명이 길면 4개가 1072px을 넘어 찌그러진다
-    const rest = wf.steps.length - shown.length;
-    const stack = wf.dev_stack.map((s) => s.name).join("  ·  ");
-    const meta = [`@${wf.author_handle}`, wf.role].filter(Boolean).join("  ·  ");
-
-    // 서브셋 요청에 넘길 글자 — 한글은 Sans, 기계 식별자는 Mono가 그린다
-    const koText = `${wf.title}${wf.situation_short}${wf.role ?? ""}외 ${rest}단계`;
-    // "custom" 6글자는 배지용 — 서브셋에 없으면 OG에서만 글리프가 빈다
-    const monoText = `${shown.map((s) => s.tool.name).join("")}${stack}${meta}stackd.krcustom0123456789`;
-
-    const [sans600, sans400, mono] = await Promise.all([
-      subsetFont("IBM+Plex+Sans+KR", 600, koText),
-      subsetFont("IBM+Plex+Sans+KR", 400, koText),
-      subsetFont("IBM+Plex+Mono", 400, monoText),
-    ]);
+    // 그 카드에 쓰인 글자만 서브셋으로 — 제목·보조 줄 모두 Sans 700 한 벌
+    const font = await subsetFont("IBM+Plex+Sans+KR", 700, `${wf.title}${wf.situation_short}`);
 
     return {
-      wf,
-      shown,
-      rest,
-      stack,
-      meta,
-      fonts: [
-        { name: "Sans", data: sans600, weight: 600, style: "normal" },
-        { name: "Sans", data: sans400, weight: 400, style: "normal" },
-        { name: "Mono", data: mono, weight: 400, style: "normal" },
-      ],
+      d: { title: wf.title, situation: wf.situation_short },
+      fonts: [{ name: "Sans", data: font, weight: 700, style: "normal" }],
     };
   } catch {
     return null; // ERR-OG-001 — 폰트 fetch 실패 포함
@@ -92,91 +63,8 @@ export async function GET(request: Request) {
   const p = await load(id);
   if (!p) return fallback();
 
-  // Satori 제약: 자식이 2개 이상인 요소는 display:flex 필수, 텍스트는 항상 자식 1개로 넘긴다
   return new ImageResponse(
-    (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          background: SURFACE,
-          color: INK,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          padding: 64,
-          fontFamily: "Sans",
-        }}
-      >
-        {/* 상단 — 상황 라벨 · 작성자 */}
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontSize: 28, color: MUTED }}>{p.wf.situation_short}</div>
-          <div style={{ fontSize: 26, color: MUTED, fontFamily: "Mono" }}>{p.meta}</div>
-        </div>
-
-        {/* 제목 — 카드와 같은 상한 30자 (BR-010) */}
-        <div
-          style={{
-            fontSize: 62,
-            fontWeight: 600,
-            letterSpacing: "-0.03em",
-            lineHeight: 1.3,
-            marginTop: 24,
-          }}
-        >
-          {p.wf.title}
-        </div>
-
-        {/* 단계 — 카드의 시그니처(번호 노드 + mono 도구명)를 가로로 재배치 (OQ-012 판정) */}
-        <div
-          style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 28, marginTop: 24 }}
-        >
-          {p.shown.map((s, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
-              <div
-                style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 20,
-                  background: INK,
-                  color: SURFACE,
-                  fontSize: 20,
-                  fontFamily: "Mono",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {String(i + 1).padStart(2, "0")}
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <div style={{ fontSize: 28, fontFamily: "Mono" }}>{s.tool.name}</div>
-                {s.tool.custom && (
-                  <div style={{ fontSize: 18, fontFamily: "Mono", color: MUTED, display: "flex" }}>custom</div>
-                )}
-              </div>
-            </div>
-          ))}
-          {p.rest > 0 && (
-            <div style={{ fontSize: 26, color: MUTED, flexShrink: 0 }}>{`외 ${p.rest}단계`}</div>
-          )}
-        </div>
-
-        {/* 하단 — STACK · 워터마크 */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            borderTop: `2px solid ${INK}`,
-            paddingTop: 28,
-          }}
-        >
-          <div style={{ fontSize: 26, color: MUTED, fontFamily: "Mono" }}>{p.stack}</div>
-          <div style={{ fontSize: 26, fontFamily: "Mono" }}>stackd.kr</div>
-        </div>
-      </div>
-    ),
+    <CardOg d={p.d} />,
     {
       ...OG_SIZE,
       fonts: p.fonts,
