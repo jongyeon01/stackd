@@ -16,6 +16,13 @@ export const SITE_URL =
 // 사이트 이름·설명 SSOT — layout 메타와 홈 JSON-LD가 같은 값을 써야 어긋나지 않는다
 export const SITE_NAME = "Stackd";
 
+// OG 그림(lib/og.tsx)을 바꾸면 올린다. 카드 OG는 immutable 캐시이고 KakaoTalk·Threads도
+// URL 단위로 미리보기를 캐시하므로, 그림만 바뀌고 URL이 같으면 옛 이미지가 계속 나간다
+export const OG_DESIGN = 2;
+
+export const cardOgPath = (id: string, updatedAt: string) =>
+  `/api/og?id=${id}&v=${Math.floor(new Date(updatedAt).getTime() / 1000)}&d=${OG_DESIGN}`;
+
 // 하위 라우트가 openGraph를 선언하면 상위 객체가 병합이 아니라 **교체**된다 —
 // site_name·locale·type·이미지 메타가 통째로 사라진다 (2026-09-03 Day 17 실측).
 // 선언하는 페이지는 이걸 스프레드로 깔고 url·images만 덮어쓴다.
@@ -27,7 +34,7 @@ export const BASE_OG = {
   // 값은 app/opengraph-image.tsx의 size(lib/og.tsx OG_SIZE)·contentType·alt와 같아야 한다.
   // og.tsx를 import하지 않는 이유: base64 폰트를 끌고 있어 layout·sitemap까지 딸려온다
   images: [
-    { url: "/opengraph-image", width: 1200, height: 630, type: "image/png", alt: "Stackd — AI 워크플로우 카드" },
+    { url: `/opengraph-image?d=${OG_DESIGN}`, width: 1200, height: 630, type: "image/png", alt: "Stackd — AI 워크플로우 카드" },
   ],
 } satisfies Metadata["openGraph"];
 export const SITE_DESCRIPTION =

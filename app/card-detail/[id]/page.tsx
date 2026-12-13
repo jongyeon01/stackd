@@ -18,7 +18,7 @@ import { Suspense } from "react";
 import WorkflowCard from "@/components/workflow-card";
 import type { WorkflowInput } from "@/lib/limits";
 import { catalogSource } from "@/lib/catalog";
-import { BASE_OG, SITE_URL } from "@/lib/site";
+import { BASE_OG, cardOgPath, SITE_URL } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 
 type Params = { params: Promise<{ id: string }> };
@@ -102,7 +102,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
         ? [
             {
               ...BASE_OG.images[0], // 크기·타입은 동적 OG도 같은 1200×630 (PRD-06)
-              url: `/api/og?id=${wf.id}&v=${Math.floor(new Date(wf.updated_at).getTime() / 1000)}`,
+              url: cardOgPath(wf.id, wf.updated_at),
               alt: `${wf.title} 워크플로우 카드`,
             },
           ]
@@ -165,7 +165,7 @@ export default async function CardDetailPage({ params }: Params) {
             description: `${wf.situation_short} · ${wf.steps.length}단계 워크플로우: ${wf.steps.map((s) => s.tool.name).join(" → ")}`.slice(0, 160),
             url: `${SITE_URL}/card-detail/${wf.id}`,
             // JSON-LD는 metadataBase를 상속받지 않는다 — 절대 URL로 적는다
-            image: `${SITE_URL}/api/og?id=${wf.id}&v=${Math.floor(new Date(wf.updated_at).getTime() / 1000)}`,
+            image: `${SITE_URL}${cardOgPath(wf.id, wf.updated_at)}`,
             datePublished: wf.created_at,
             dateModified: wf.updated_at,
             inLanguage: "ko-KR",
