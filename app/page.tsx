@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import DraftBanner from "@/components/draft-banner";
 import JsonLd from "@/components/json-ld";
@@ -10,7 +9,7 @@ import WorkflowListCard from "@/components/workflow-list-card";
 import { SearchForm, TopicChips } from "@/components/workflow-search";
 import { HERO_CARD } from "@/lib/hero-card";
 import { BASE_OG, SITE_NAME, SITE_URL } from "@/lib/site";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 
 // SCR-009 랜딩 메타 (PRD-04 v3 `/` 행 — OQ-014 시안 그대로 확정)
 const TITLE = "Stackd(스택드) — 개발자들의 AI 워크플로우 찾고 내 것으로 만들기";
@@ -24,6 +23,10 @@ export const metadata: Metadata = {
   openGraph: { ...BASE_OG, title: TITLE, description: DESCRIPTION, url: "/" },
 };
 
+// 정적(ISR) — 첫 방문이 함수 콜드 스타트를 기다리지 않게 CDN에서 낸다 (2026-12-14).
+// 카드 변경 액션이 revalidatePath("/")로 즉시 갱신하고, 300초는 그 밖의 경로(DB 직접 수정 등) 안전망
+export const revalidate = 300;
+
 // role·accent는 히어로 좌우 WorkflowCard용
 const LIST_COLUMNS = "id, title, situation_short, steps, dev_stack, topic, author_handle, role, accent";
 
@@ -36,14 +39,10 @@ const HOW = [
 ];
 
 // SCR-009 랜딩 — 탐색 중심 진입. 전부 서버 렌더, 클라이언트는 초안 배너뿐
-export default async function Home({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
-  const { edit } = await searchParams;
-  // 구 수정 링크 `/?edit=` → 빌더 분리 후 주소 (PRD-04 v3, 2.0)
-  if (edit) redirect(`/create?edit=${encodeURIComponent(edit)}`);
-
+// 구 수정 링크 `/?edit=` 리다이렉트는 next.config.ts redirects() — searchParams를 읽으면 정적이 깨진다
+export default async function Home() {
   // 최신 6장 — 실패·0건이면 섹션 생략, 랜딩은 깨지지 않는다 (REQ-LAND-003 AC-3)
-  const supabase = await createClient();
-  const { data } = await supabase
+  const { data } = await createPublicClient()
     .from("workflows")
     .select(LIST_COLUMNS)
     .eq("is_public", true)
