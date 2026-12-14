@@ -20,6 +20,8 @@ export async function signInWithGitHub(formData: FormData) {
     options: {
       redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
       skipBrowserRedirect: true,
+      // 이미 승인한 앱은 GitHub이 같은 계정으로 자동 통과시킨다 — 매번 계정 선택 화면을 띄운다 (2026-12-14 사용자 결정)
+      queryParams: { prompt: "select_account" },
     },
   });
 
