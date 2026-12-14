@@ -25,5 +25,6 @@ export async function deleteAccount(confirm: string): Promise<ActionResult> {
 
   await supabase.auth.signOut(); // 계정이 사라진 세션 쿠키를 남기지 않는다
   revalidatePath("/"); // cascade로 지워진 카드가 정적 랜딩에 남지 않게
+  revalidatePath("/card-detail/[id]", "page"); // 지워진 카드들의 정적 상세 전부
   redirect("/");
 }
