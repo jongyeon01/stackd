@@ -11,8 +11,12 @@ type Params = { params: Promise<{ id: string }> };
 // 카드 변경 액션이 revalidatePath로 즉시 갱신하고, 3600초는 그 밖의 경로(DB 직접 수정 등) 안전망.
 // 비공개 카드는 여기서 404 — 작성자는 /me/cards/[id](동적)에서 본다
 export const revalidate = 3600;
+// 공개 카드는 빌드 때 미리 만든다 — 배포마다 CDN 캐시가 새로 시작되므로, 첫 요청 생성(실측 1.8초)을 방문자가 떠안지 않게.
+// 빌드 뒤에 공개된 카드는 첫 요청 때 생성·캐시된다
 export async function generateStaticParams() {
-  return []; // 빌드 때 미리 만들지 않고 첫 요청 때 생성·캐시
+  // ponytail: 공개 카드 수백 장까지 전부 사전 생성. 늘어나면 최신 N장으로 제한
+  const { data } = await createPublicClient().from("workflows").select("id").eq("is_public", true);
+  return (data ?? []).map(({ id }) => ({ id }));
 }
 
 // id 형식이 어긋나면 조회 없이 없는 것으로 (BR-023·006)
