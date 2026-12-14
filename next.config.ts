@@ -4,6 +4,17 @@ import { withSentryConfig } from "@sentry/nextjs";
 const nextConfig: NextConfig = {
   poweredByHeader: false, // x-powered-by 제거 (PT-02)
   // 전역 보안 응답 헤더 (PT-01) — 클릭재킹·MIME 스니핑 방어
+  // 구 수정 링크 `/?edit=` → 빌더 (PRD-04 v3, 2.0). 페이지에서 searchParams를 읽지 않으려고 여기서 처리
+  async redirects() {
+    return [
+      {
+        source: "/",
+        has: [{ type: "query", key: "edit", value: "(?<edit>.+)" }],
+        destination: "/create?edit=:edit",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {

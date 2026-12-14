@@ -39,6 +39,7 @@ export async function adminSetHidden(formData: FormData) {
 
   if (error) redirect("/admin?err=ERR-ADMIN-002");
   revalidatePath("/admin");
+  revalidatePath("/"); // 숨긴 카드가 정적 랜딩에 남으면 모더레이션 구멍이다
   redirect("/admin");
 }
 
