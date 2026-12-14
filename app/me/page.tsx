@@ -71,7 +71,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
             <li key={w.id} className="grid content-start gap-3">
               {/* 상세로 morph (ANIMATION.md #3) — 소유자라 비공개·hidden도 열린다 (PRD-09) */}
               <CardTransition id={w.id}>
-                <WorkflowListCard w={w} />
+                <WorkflowListCard w={w} href={`/me/cards/${w.id}`} />
               </CardTransition>
               {/* EL-ME-014 복제본 배지 (CPY-ME-008) */}
               {w.forked_from && <span className="w-fit rounded-sm bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">복제</span>}

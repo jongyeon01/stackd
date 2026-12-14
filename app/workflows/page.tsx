@@ -19,7 +19,7 @@ import {
 import { TOPIC_LABELS, likePattern, normalizeQuery, parseTopic } from "@/lib/limits";
 import { libraryHref, pageCount, pageRange, pageWindow, parsePage } from "@/lib/paginate";
 import { BASE_OG, SITE_URL } from "@/lib/site";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 
 // SCR-006 메타 — 색인 대상. ?page≥2도 canonical은 /workflows (첫 페이지만 색인, §13)
 // 메타와 리드 문단이 같은 문장 (CPY-LIB-007) — 스니펫과 본문이 어긋나지 않게
@@ -46,12 +46,13 @@ export default async function WorkflowsPage({ searchParams }: { searchParams: Pr
   const { from, to } = pageRange(page);
   const href = (p: number) => libraryHref({ topic, q, page: p });
 
-  const supabase = await createClient();
+  // 쿠키 없는 anon 조회 — 응답이 방문자와 무관해야 CDN 캐시(next.config.ts, 60초)가 성립한다 (2026-12-14)
+  const supabase = createPublicClient();
   // 공개·비hidden + 주제·검색 필터 — count와 목록이 같은 조건이어야 페이지 수가 맞는다
   // match()에 undefined 키를 넣지 않으려고 객체를 조건부로 만든다
   const eqs = { is_public: true, hidden: false, ...(topic ? { topic } : {}) };
   const pattern = q ? likePattern(q) : "%"; // 검색 없음 = 전부 일치
-  // 명시 필터 필수 — 로그인 세션의 RLS는 본인 비공개 행을 통과시킨다 (§9)
+  // 명시 필터 필수 — anon RLS도 hidden인 공개 행은 통과시킨다 (상세 블러용, BR-018)
   // count는 별도 head 쿼리로 먼저 받는다 — PostgREST는 range(from,to)의 from이 총 개수를
   // 넘으면 count: "exact"와 함께 쓸 때 416(PGRST103)을 던진다(실측: from=7·total=6 재현).
   // 그래서 유효 페이지인지 먼저 이걸로 판정한 뒤에만 메인 쿼리를 range와 함께 실행한다
