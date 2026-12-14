@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // 탐색은 ?q·topic·page 조합이 무한해 미리 만들 수 없다 → CDN에 60초 캐시, 만료 후엔 이전 결과를 먼저 주고 뒤에서 갱신.
+      // 첫 방문이 함수 콜드 스타트를 기다리지 않게 (2026-12-14). 대가: 관리자 숨김이 목록에서 최대 ~60초 늦게 빠진다(상세는 즉시)
+      {
+        source: "/workflows",
+        headers: [{ key: "Vercel-CDN-Cache-Control", value: "max-age=60, stale-while-revalidate=86400" }],
+      },
       {
         source: "/:path*{/}?",
         headers: [
