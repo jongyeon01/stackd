@@ -44,6 +44,7 @@ export async function saveWorkflow(draft: unknown, editId?: string): Promise<Sav
     if (error) return { ok: false, code: "ERR-CARD-004" };
     // 0행 = 삭제됐거나 타인 카드. 세션은 위에서 확인했으므로 인증 문제가 아니다 (ERR-CARD-006)
     if (!data) return { ok: false, code: "ERR-CARD-006" };
+    revalidatePath("/"); // 랜딩 최신 카드는 정적(ISR) — 수정 즉시 반영
     return { ok: true, id: data.id };
   }
 
@@ -54,7 +55,10 @@ export async function saveWorkflow(draft: unknown, editId?: string): Promise<Sav
       .insert({ ...row, id: newId() })
       .select("id")
       .single();
-    if (data) return { ok: true, id: data.id };
+    if (data) {
+      revalidatePath("/"); // 랜딩 최신 카드는 정적(ISR) — 새 카드 즉시 반영
+      return { ok: true, id: data.id };
+    }
     if (error?.code !== "23505") break; // 충돌 외 오류는 재시도해도 같다
   }
   return { ok: false, code: "ERR-CARD-004" };
@@ -82,6 +86,7 @@ export async function deleteWorkflow(id: string): Promise<ActionResult> {
   // count 0 = 타인 카드거나 이미 없음 — 존재 여부를 구분해 알리지 않는다 (BR-006)
   if (error || !count) return { ok: false, code: "ERR-ME-001" };
   revalidatePath("/me"); // 목록에서 즉시 빠져야 한다 (REQ-ME-003 AC-1)
+  revalidatePath("/"); // 정적 랜딩에 지운 카드가 남지 않게
   return { ok: true };
 }
 
@@ -99,6 +104,7 @@ export async function togglePublic(id: string, isPublic: boolean): Promise<Actio
     .eq("hidden", false);
   if (error || !count) return { ok: false, code: "ERR-ME-001" };
   revalidatePath("/me"); // 배지·스위치의 원본은 서버다 (REQ-ME-004 AC-1)
+  revalidatePath("/"); // 비공개 전환한 카드가 정적 랜딩에 남지 않게
   return { ok: true };
 }
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { matchesHandle } from "@/lib/limits";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -23,5 +24,6 @@ export async function deleteAccount(confirm: string): Promise<ActionResult> {
   if (error) return { ok: false, code: "ERR-SET-001" };
 
   await supabase.auth.signOut(); // 계정이 사라진 세션 쿠키를 남기지 않는다
+  revalidatePath("/"); // cascade로 지워진 카드가 정적 랜딩에 남지 않게
   redirect("/");
 }
