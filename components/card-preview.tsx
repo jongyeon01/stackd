@@ -93,7 +93,7 @@ export default function CardPreview({ handle, loggedIn }: Props) {
         );
         toast.success("저장했어요 — 이제 공유할 수 있어요");
         setSavedId(r.id); // morph 이름을 먼저 커밋하고 전환 (ANIMATION.md #4)
-        router.push(`/card-detail/${r.id}`);
+        router.push(`/me/cards/${r.id}`); // 작성자 전용 상세 — 비공개 카드도 열린다 (공개 상세는 정적)
         return; // pending 유지 — 전환 중 재클릭 방지
       }
       setPending(false);

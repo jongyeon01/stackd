@@ -33,7 +33,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // 서버에서 세션을 읽는 동적 경로만. 정적 공개 페이지(/·/privacy·/terms)는 제외한다 —
+  // 서버에서 세션을 읽는 동적 경로만. 공개 페이지(/·/privacy·/terms·/card-detail·/workflows)는 제외한다 —
   // proxy는 CDN 캐시보다 먼저 실행돼, 걸려 있으면 정적 HTML도 함수 콜드 스타트를 기다린다 (2026-12-14).
   // 공개 페이지의 토큰 갱신은 브라우저 Supabase 클라이언트(header-account)가 맡는다.
   matcher: [
@@ -42,8 +42,6 @@ export const config = {
     "/create/:path*",
     "/admin/:path*",
     "/card",
-    "/card-detail/:path*",
-    "/workflows/:path*",
     "/auth/:path*",
   ],
 };
