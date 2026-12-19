@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import WorkflowCard from "@/components/workflow-card";
 import WorkflowListCard from "@/components/workflow-list-card";
 import { SearchForm, TopicChips } from "@/components/workflow-search";
+import FAQ from "@/data/faq.json";
 import { HERO_CARD } from "@/lib/hero-card";
 import { BASE_OG, SITE_NAME, SITE_URL } from "@/lib/site";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -226,6 +227,24 @@ export default async function Home() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      {/* 자주 묻는 질문 — 문답은 data/faq.json에서 관리. 네이티브 details라 JS 없이 접히고 답도 서버 HTML에 들어간다 */}
+      <section aria-labelledby="faq-title" className="border-t border-border py-14 sm:py-20">
+        <div className="container-page">
+          <h2 id="faq-title" className="text-2xl sm:text-3xl">자주 묻는 질문</h2>
+          <div className="mt-8 divide-y divide-border border-y border-border">
+            {FAQ.map(({ q, a }) => (
+              <details key={q} className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+                  {q}
+                  <ChevronDown aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="max-w-[62ch] pb-5 leading-[1.75] text-muted-foreground">{a}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 
