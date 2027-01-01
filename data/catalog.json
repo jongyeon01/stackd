@@ -301,13 +301,6 @@
     "source": "https://github.com/thedotmack/claude-mem"
   },
   {
-    "id": "make-plan",
-    "name": "make-plan",
-    "category": "skill",
-    "description": "claude-mem skill: create a phased implementation plan with documentation discovery.",
-    "source": "https://github.com/thedotmack/claude-mem"
-  },
-  {
     "id": "mcp-builder",
     "name": "mcp-builder",
     "category": "skill",

@@ -36,7 +36,7 @@ export default function ToolPicker({ categories, onPick, searchPlaceholder, excl
   // (예: Aider는 설명의 "AI pair programming"으로만 찾을 수 있다)
   const rank = (i: Item) =>
     i.name.toLowerCase().includes(query) ? 0 : i.description.toLowerCase().includes(query) ? 1 : 2;
-  // ponytail: 부분 일치 선형 검색 — 268건이라 충분, 수천 건 되면 인덱스
+  // ponytail: 부분 일치 선형 검색 — 267건이라 충분, 수천 건 되면 인덱스
   const results = query
     ? CATALOG.filter((i) => categories.includes(i.category) && rank(i) < 2)
         .sort((a, b) => rank(a) - rank(b)) // 설명이 스친 항목이 정확한 이름을 밀어내지 않게

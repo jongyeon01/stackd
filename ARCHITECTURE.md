@@ -31,7 +31,7 @@ lib/                    도메인 로직·클라이언트 (테스트는 *.test.t
   supabase/             server.ts(세션 클라이언트) · admin.ts(service role)
 proxy.ts                전 요청 세션 갱신 (Next 16에서 middleware → proxy 개명)
 supabase/schema.sql     테이블·인덱스·RLS SSOT
-data/catalog.json       도구 카탈로그 (262종)
+data/catalog.json       도구 카탈로그 (267종)
 ```
 
 **문서 SSOT 분담**: `DESIGN.md`(토큰·조판) / `ANIMATION.md`(모션) / `docs/prd/`(화면·도메인 규칙) / 이 문서(구조).
