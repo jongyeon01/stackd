@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Eye } from "lucide-react";
+import { Eye, Pencil } from "lucide-react";
 import ToolPicker from "@/components/tool-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,9 +15,9 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import WorkflowCard from "@/components/workflow-card";
 import { DRAFT_EVENT } from "@/components/draft-banner";
 import { track } from "@/lib/analytics";
-import { isCatalogTool } from "@/lib/catalog";
+import { canMarkCustom, isCatalogTool, swapTool } from "@/lib/catalog";
 import { EMPTY_DRAFT, clearDraft, isDraftEmpty, isResuming, loadDraft, saveDraft, type Draft } from "@/lib/draft";
-import { CATEGORIES, CUSTOMIZABLE_CATEGORIES, DETAIL_FIELDS, DEV_STACK_CATEGORIES, LIMITS, TOPICS, TOPIC_LABELS, charCount, toolUrl, validateWorkflow } from "@/lib/limits";
+import { CATEGORIES, DETAIL_FIELDS, DEV_STACK_CATEGORIES, LIMITS, TOPICS, TOPIC_LABELS, charCount, toolUrl, validateWorkflow } from "@/lib/limits";
 
 type Step = Draft["steps"][number];
 
@@ -50,6 +50,7 @@ export default function WorkflowBuilder({ initial, handle, children }: Props) {
   const [touched, setTouched] = useState<Set<string>>(new Set());
   const [over, setOver] = useState<string | null>(null); // 직전 입력이 상한에 막힌 필드
   const [picking, setPicking] = useState(false); // 단계 도구 선택기 열림
+  const [editing, setEditing] = useState<number | null>(null); // 도구 교체 중인 단계 — 한 번에 하나
   const [ctaTried, setCtaTried] = useState(false);
   const hydrated = useRef(false);
   const pending = useRef<Draft | null>(null); // 배너(전역) 응답 대기 중인 초안
@@ -136,15 +137,22 @@ export default function WorkflowBuilder({ initial, handle, children }: Props) {
   }
   const patchStep = (i: number, p: Partial<Step>) => setD({ ...d, steps: d.steps.map((s, k) => (k === i ? { ...s, ...p } : s)) });
 
-  // 카탈로그에 없고 skill 계열일 때만 custom 토글을 띄운다 (BR-026·EL-HOME-025)
-  const canMarkCustom = (t: Step["tool"]) =>
-    !isCatalogTool(t.name) && (CUSTOMIZABLE_CATEGORIES as readonly string[]).includes(t.category);
+  // 담은 뒤 도구 교체 — 메모·설명은 유지. step_add(EVT-BLDR-001)는 "추가"만 세므로 발화하지 않는다
+  function replaceTool(i: number, tool: Step["tool"]) {
+    patchStep(i, { tool: swapTool(d.steps[i].tool, tool) });
+    setEditing(null);
+  }
+  // 이동·삭제 뒤엔 인덱스가 다른 단계를 가리키므로 편집을 닫는다
   const moveStep = (i: number, dir: -1 | 1) => {
+    setEditing(null);
     const s = [...d.steps]; const j = i + dir;
     [s[i], s[j]] = [s[j], s[i]];
     setD({ ...d, steps: s });
   };
-  const removeStep = (i: number) => setD({ ...d, steps: d.steps.filter((_, k) => k !== i) });
+  const removeStep = (i: number) => {
+    setEditing(null);
+    setD({ ...d, steps: d.steps.filter((_, k) => k !== i) });
+  };
 
   // 스택 태그 (REQ-HOME-004) — 중복은 trim 정확 일치로 차단, 이벤트 없음
   function addTag(t: Draft["dev_stack"][number]) {
@@ -246,17 +254,30 @@ export default function WorkflowBuilder({ initial, handle, children }: Props) {
               const incomplete = ctaTried && stepIncomplete(s);
               return (
                 <li key={i}>
-                  <Card className="gap-3 p-4">
+                  <Card className={editing === i ? "gap-3 p-4 ring-2 ring-primary/55" : "gap-3 p-4"}>
                     <div className="flex items-center gap-3">
                       <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-foreground font-mono text-[0.625rem] font-medium text-background">{String(i + 1).padStart(2, "0")}</span>
                       <span className="font-mono text-sm font-medium">{s.tool.name}</span>
                       <span className="font-mono text-xs text-muted-foreground">{s.tool.category}</span>
                       <div className="ml-auto flex gap-1">
+                        <Button type="button" variant="ghost" size="sm" aria-expanded={editing === i}
+                          aria-label={editing === i ? "도구 변경 취소" : `단계 ${i + 1} 도구 변경`}
+                          onClick={() => { setPicking(false); setEditing(editing === i ? null : i); }}>
+                          {editing === i ? "취소" : (<><Pencil aria-hidden /><span className="sr-only sm:not-sr-only">변경</span></>)}
+                        </Button>
                         <Button type="button" variant="ghost" size="icon-sm" aria-label="위로" disabled={i === 0} onClick={() => moveStep(i, -1)}>↑</Button>
                         <Button type="button" variant="ghost" size="icon-sm" aria-label="아래로" disabled={i === d.steps.length - 1} onClick={() => moveStep(i, 1)}>↓</Button>
                         <Button type="button" variant="ghost" size="icon-sm" aria-label="단계 삭제" onClick={() => removeStep(i)}>×</Button>
                       </div>
                     </div>
+                    {editing === i && (
+                      <div className="grid gap-2">
+                        <p className="text-sm text-muted-foreground">바꿀 도구를 고르세요 — 메모와 설명은 그대로 남아요</p>
+                        {/* 직접 입력 도구는 현재 값을 채워 열어 오타 수정이 곧 교체가 된다 */}
+                        <ToolPicker categories={CATEGORIES} onPick={(t) => replaceTool(i, t)} searchPlaceholder="도구 이름으로 검색" autoFocus
+                          initialManual={isCatalogTool(s.tool.name) ? undefined : s.tool} confirmLabel="바꾸기" />
+                      </div>
+                    )}
                     <div className="grid gap-1">
                       <Label htmlFor={`note-${i}`} className="sr-only">단계 {i + 1} 메모</Label>
                       <Input id={`note-${i}`} value={s.note} onChange={(e) => limited(`note-${i}`, LIMITS.step_note.max, (v) => patchStep(i, { note: v }))(e.target.value)}
@@ -300,7 +321,7 @@ export default function WorkflowBuilder({ initial, handle, children }: Props) {
             <ToolPicker categories={CATEGORIES} onPick={addStep} searchPlaceholder="도구 이름으로 검색" autoFocus />
           ) : (
             <div className="flex items-center gap-3">
-              <Button type="button" variant="outline" disabled={d.steps.length >= LIMITS.steps.max} onClick={() => setPicking(true)}>단계 추가</Button>
+              <Button type="button" variant="outline" disabled={d.steps.length >= LIMITS.steps.max} onClick={() => { setEditing(null); setPicking(true); }}>단계 추가</Button>
               {d.steps.length >= LIMITS.steps.max && <p className="text-xs text-muted-foreground">단계는 8개까지예요 — 핵심만 남겨보세요</p>}
             </div>
           )}

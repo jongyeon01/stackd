@@ -19,14 +19,16 @@ type Props = {
   searchPlaceholder: string; // CPY-HOME-025 / CPY-HOME-031
   excludeNames?: string[]; // 스택 중복 차단용 — trim 정확 일치 (§11 #10)
   autoFocus?: boolean;
+  initialManual?: { name: string; category: Category }; // 단계 도구 교체 — 직접 입력 도구의 현재 값을 미리 채워 제자리 수정처럼 쓴다
+  confirmLabel?: string; // 직접 입력 확정 버튼 — 교체 모드는 "바꾸기"
 };
 
 // 도구·스택 공용 선택기 (EL-HOME-011·012) — 카탈로그 검색 + 직접 입력 상시 노출
-export default function ToolPicker({ categories, onPick, searchPlaceholder, excludeNames = [], autoFocus }: Props) {
+export default function ToolPicker({ categories, onPick, searchPlaceholder, excludeNames = [], autoFocus, initialManual, confirmLabel = "담기" }: Props) {
   const uid = useId();
   const [q, setQ] = useState("");
-  const [manualName, setManualName] = useState("");
-  const [manualCat, setManualCat] = useState<Category>(categories[0]);
+  const [manualName, setManualName] = useState(initialManual?.name ?? "");
+  const [manualCat, setManualCat] = useState<Category>(initialManual?.category ?? categories[0]);
   const [manualErr, setManualErr] = useState(false); // ERR-BLDR-002
 
   const query = q.trim().toLowerCase();
@@ -106,7 +108,7 @@ export default function ToolPicker({ categories, onPick, searchPlaceholder, excl
               {categories.map((c) => <SelectItem key={c} value={c} className="font-mono">{c}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button type="button" variant="outline" onClick={confirmManual}>담기</Button>
+          <Button type="button" variant="outline" onClick={confirmManual}>{confirmLabel}</Button>
         </div>
         {manualErr && <p id={`${uid}-err`} className="text-xs text-destructive">이름을 1~40자로 입력해주세요</p>}
       </div>
